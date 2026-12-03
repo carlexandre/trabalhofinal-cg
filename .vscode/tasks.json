@@ -1,0 +1,29 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "CMake: configurar",
+            "type": "process",
+            "command": "C:\\msys64\\ucrt64\\bin\\cmake.exe",
+            "args": ["-S", ".", "-B", "build-vscode", "-G", "Ninja", "-DCMAKE_BUILD_TYPE=Debug", "-DCMAKE_CXX_COMPILER=C:/msys64/ucrt64/bin/g++.exe", "-DCMAKE_MAKE_PROGRAM=C:/msys64/ucrt64/bin/ninja.exe"],
+            "options": {
+                "cwd": "${workspaceFolder}",
+                "env": {"PATH": "C:\\msys64\\ucrt64\\bin;${env:PATH}"}
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "CMake: compilar",
+            "type": "process",
+            "command": "C:\\msys64\\ucrt64\\bin\\cmake.exe",
+            "args": ["--build", "build-vscode"],
+            "options": {
+                "cwd": "${workspaceFolder}",
+                "env": {"PATH": "C:\\msys64\\ucrt64\\bin;${env:PATH}"}
+            },
+            "dependsOn": "CMake: configurar",
+            "problemMatcher": "$gcc",
+            "group": {"kind": "build", "isDefault": true}
+        }
+    ]
+}

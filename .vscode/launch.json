@@ -1,0 +1,16 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Executar Tarefa 5",
+            "type": "cppdbg",
+            "request": "launch",
+            "program": "${workspaceFolder}/build-vscode/Tarefa5.exe",
+            "cwd": "${workspaceFolder}",
+            "MIMode": "gdb",
+            "miDebuggerPath": "C:/msys64/ucrt64/bin/gdb.exe",
+            "externalConsole": false,
+            "preLaunchTask": "CMake: compilar"
+        }
+    ]
+}
