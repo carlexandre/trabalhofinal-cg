@@ -4,26 +4,44 @@
 #include <limits>
 #include <stdexcept>
 
-Cube::Cube(const Vector3& baseCenter, float edge, const Material& material)
+namespace
+{
+Vector3 rotateAroundY(const Vector3& vector, float radians)
+{
+    const float cosine = std::cos(radians);
+    const float sine = std::sin(radians);
+
+    return Vector3(
+        cosine * vector.x + sine * vector.z,
+        vector.y,
+        -sine * vector.x + cosine * vector.z);
+}
+}
+
+Cube::Cube(const Vector3& baseCenter, float edge, const Material& material,
+           float angleYDegrees)
     : translation_(baseCenter + Vector3(0.0f, edge / 2.0f, 0.0f)),
-      scale_(edge), material_(material)
+      scale_(edge), material_(material),
+    angleYRadians_(angleYDegrees * (3.14159265f / 180.0f))
+    
 {
     if (!std::isfinite(edge) || edge <= 0.0f)
-        throw std::invalid_argument("A aresta do cubo deve ser positiva e finita.");
+    throw std::invalid_argument("A aresta do cubo deve ser positiva e finita.");
 }
 
 Vector3 Cube::toWorld(const Vector3& localPoint) const
 {
     // M = T * S: primeiro escala, depois translada.
     // Carlos — esta escala é uniforme. Para girar a raquete, definam um pivô comum à cabeça e ao cabo.
-    return translation_ + localPoint * scale_;
+    return translation_ + rotateAroundY(localPoint * scale_, angleYRadians_);
 }
 
 bool Cube::intersect(const Ray& ray, float tMin, float tMax, HitRecord& hit) const
 {
-    const Vector3 localOrigin = (ray.origin - translation_) / scale_;
-    // Nao normalizar: a transformacao inversa deve preservar o parametro t.
-    const Vector3 localDirection = ray.direction / scale_;
+    const Vector3 localOrigin =
+        rotateAroundY(ray.origin - translation_, -angleYRadians_) / scale_;
+    const Vector3 localDirection =
+        rotateAroundY(ray.direction, -angleYRadians_) / scale_;
     const float origin[3] = {localOrigin.x, localOrigin.y, localOrigin.z};
     const float direction[3] = {localDirection.x, localDirection.y, localDirection.z};
     const Vector3 axes[3] = {Vector3(1, 0, 0), Vector3(0, 1, 0), Vector3(0, 0, 1)};
@@ -67,7 +85,7 @@ bool Cube::intersect(const Ray& ray, float tMin, float tMax, HitRecord& hit) con
     hit.t = t;
     hit.point = ray.at(t);
     // Escala uniforme positiva: a normal unitária nao muda de direcao.
-    hit.normal = normal;
+    hit.normal = rotateAroundY(normal, angleYRadians_);
     hit.material = &material_;
     return true;
 }
