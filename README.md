@@ -18,6 +18,18 @@ ctest --test-dir build-vscode --output-on-failure
 
 Na primeira configuração, o CMake busca o GLFW 3.4. Para compilar sem download nesta máquina, acrescente `"-DFETCHCONTENT_SOURCE_DIR_GLFW:PATH=$((Resolve-Path '../Tarefa 5/build-vscode/_deps/glfw-src').Path)"` ao comando de configuração. O BMP exportado tem 500 × 500 pixels. Os testes herdados verificam a base da Tarefa 5.
 
+## Estrutura do projeto
+
+A pasta `src` guarda as implementações, e `include` guarda os cabeçalhos com a mesma divisão por assunto.
+
+- `app` reúne o ponto de entrada `main.cpp` e a janela GLFW.
+- `cena` reúne a montagem da cena, as posições iniciais e a busca pelos objetos atingidos.
+- `geometria` reúne as formas, suas interseções e o registro de acerto.
+- `matematica` reúne vetores e raios.
+- `renderizacao` reúne o renderizador, a imagem, os materiais, as luzes e a textura.
+- `include/transformacoes` guarda o giro reutilizável em [RotatedObject.h](include/transformacoes/RotatedObject.h).
+- `tests` guarda os testes, e `referencias/camera` guarda o código de referência da câmera.
+
 ## Requisitos obrigatórios
 
 ### 1.1–1.2 Tema e primeiro octante
@@ -71,11 +83,11 @@ Na primeira configuração, o CMake busca o GLFW 3.4. Para compilar sem download
 
 ## Frentes e dependências
 
-**Bianca — Câmera e Interação.** Comece com a cena existente. Em [Renderer.cpp](src/Renderer.cpp), localize a geração do raio de cada pixel. A [câmera de referência](referencias/camera/Camera.cpp) usa Eye, At, direção vertical e abertura angular. Ao integrá-la, adapte o produto vetorial usado na base da câmera à classe de vetores do projeto e converta o Up point do enunciado em direção com `UpPoint - Eye`. Explicite a distância focal e os quatro limites da janela. Em [Display.cpp](src/Display.cpp), conecte a entrada do mouse à mesma geração de raios usada para desenhar. **Depende de Caio** para combinar os nomes das peças e, ao final, ajustar o enquadramento às dimensões da mesa.
+**Bianca — Câmera e Interação.** Comece com a cena existente. Em [Renderer.cpp](src/renderizacao/Renderer.cpp), localize a geração do raio de cada pixel. A [câmera de referência](referencias/camera/Camera.cpp) usa Eye, At, direção vertical e abertura angular. Ao integrá-la, adapte o produto vetorial usado na base da câmera à classe de vetores do projeto e converta o Up point do enunciado em direção com `UpPoint - Eye`. Explicite a distância focal e os quatro limites da janela. Em [Display.cpp](src/app/Display.cpp), conecte a entrada do mouse à mesma geração de raios usada para desenhar. **Depende de Caio** para combinar os nomes das peças e, ao final, ajustar o enquadramento às dimensões da mesa.
 
-**Caio — Cena e Geometria.** Comece em [AssignmentScene.cpp](src/AssignmentScene.cpp). Defina a unidade da cena, as dimensões do tampo e as posições das peças. Implemente a interseção raio–triângulo da malha para que ela participe do desenho, das sombras e do pick. Combine com Bianca como o objeto atingido em [Scene.cpp](src/Scene.cpp) será associado ao nome da peça. **Depende de Carlos** para combinar a origem local, o pivô e a ordem de transformação da raquete. Confira o primeiro octante depois de aplicar as transformações, incluindo a extensão de peças curvas.
+**Caio — Cena e Geometria.** Comece em [AssignmentScene.cpp](src/cena/AssignmentScene.cpp). Defina a unidade da cena, as dimensões do tampo e as posições das peças. Implemente a interseção raio–triângulo da malha para que ela participe do desenho, das sombras e do pick. Combine com Bianca como o objeto atingido em [Scene.cpp](src/cena/Scene.cpp) será associado ao nome da peça. **Depende de Carlos** para combinar a origem local, o pivô e a ordem de transformação da raquete. Confira o primeiro octante depois de aplicar as transformações, incluindo a extensão de peças curvas.
 
-**Carlos — Transformações e Aparência.** Comece com a conversão local–mundo de [Cube.cpp](src/Cube.cpp). Planeje como mover, escalar e girar as peças sem perder a correspondência entre geometria, normais e interseções. Os materiais atuais são atribuídos na montagem da cena. A fonte e a intensidade ambiente ficam em [AssignmentScene.h](include/AssignmentScene.h), e o cálculo de luz e sombra fica em [Renderer.cpp](src/Renderer.cpp). **Depende de Caio** para aplicar o giro ao conjunto cabeça–cabo e ajustar a sombra com as posições finais da bola e do tampo. Os testes iniciais de transformação e iluminação podem usar a cena herdada.
+**Carlos — Transformações e Aparência.** Comece com a conversão local–mundo de [Cube.cpp](src/geometria/Cube.cpp). Planeje como mover, escalar e girar as peças sem perder a correspondência entre geometria, normais e interseções. Os materiais atuais são atribuídos na montagem da cena. A fonte e a intensidade ambiente ficam em [AssignmentScene.h](include/cena/AssignmentScene.h), e o cálculo de luz e sombra fica em [Renderer.cpp](src/renderizacao/Renderer.cpp). **Depende de Caio** para aplicar o giro ao conjunto cabeça–cabo e ajustar a sombra com as posições finais da bola e do tampo. Os testes iniciais de transformação e iluminação podem usar a cena herdada.
 
 **Decisões abertas do grupo.** Escolher entre mudança de sistema de coordenadas e quatérnios para a rotação arbitrária. Definir a função do cone na composição, por exemplo, como marcador de treino. Os itens de bônus ficam para depois dos obrigatórios.
 
@@ -100,7 +112,7 @@ Cada integrante deve conseguir localizar o parâmetro, prever o efeito, editar, 
 
 ### “Mude a sombra de lugar.”
 
-- **Onde editar:** Altere a posição de `light` em [AssignmentScene.h](include/AssignmentScene.h). A cena atual já permite esse ensaio.
+- **Onde editar:** Altere a posição de `light` em [AssignmentScene.h](include/cena/AssignmentScene.h). A cena atual já permite esse ensaio.
 - **Resultado esperado:** A sombra se desloca ao mudar a posição da fonte. Alterar apenas a intensidade ambiente modifica a claridade da sombra.
 
 # trabalhofinal-cg

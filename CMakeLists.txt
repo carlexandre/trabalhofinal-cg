@@ -22,23 +22,23 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(glfw)
 
 add_library(tarefa5_core
-    src/AssignmentScene.cpp
-    src/Cube.cpp
-    src/WoodTexture.cpp
-    src/Cone.cpp
-    src/Color.cpp
-    src/Cylinder.cpp
-    src/Framebuffer.cpp
-    src/Plane.cpp
-    src/Ray.cpp
-    src/Renderer.cpp
-    src/Scene.cpp
-    src/Sphere.cpp
-    src/Vector3.cpp
+    src/cena/AssignmentScene.cpp
+    src/cena/Scene.cpp
+    src/geometria/Cone.cpp
+    src/geometria/Cube.cpp
+    src/geometria/Cylinder.cpp
+    src/geometria/Plane.cpp
+    src/geometria/Sphere.cpp
+    src/matematica/Ray.cpp
+    src/matematica/Vector3.cpp
+    src/renderizacao/Color.cpp
+    src/renderizacao/Framebuffer.cpp
+    src/renderizacao/Renderer.cpp
+    src/renderizacao/WoodTexture.cpp
 )
 target_include_directories(tarefa5_core PUBLIC include)
 
-add_executable(Tarefa5 src/Display.cpp src/main.cpp)
+add_executable(Tarefa5 src/app/Display.cpp src/app/main.cpp)
 target_link_libraries(Tarefa5 PRIVATE tarefa5_core glfw)
 
 if(WIN32)

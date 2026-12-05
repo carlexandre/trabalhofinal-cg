@@ -1,9 +1,9 @@
 #include <cmath>
 #include <cstdlib>
 #include <iostream>
-#include "AssignmentScene.h"
-#include "Renderer.h"
-#include "WoodTexture.h"
+#include "cena/AssignmentScene.h"
+#include "renderizacao/Renderer.h"
+#include "renderizacao/WoodTexture.h"
 
 namespace
 {
@@ -63,14 +63,14 @@ int main()
                 "raio deve atingir algum objeto");
         return result;
     };
-    require(sameColor(aim(Vector3(80, -120, -165)).material->Kd, pink), "cubo visivel");
+    require(sameColor(aim(Vector3(-80, -135, -160)).material->Kd, pink), "cubo visivel");
     require(sameColor(aim(Vector3(0, -112, -200)).material->Kd, Color(0.824f, 0.706f, 0.549f)),
             "tronco do cilindro visivel");
     require(sameColor(aim(Vector3(30, 0, -200)).material->Kd, Color(0, 1, 0.498f)),
             "cone visivel");
-    require(sameColor(aim(Vector3(11.34f, 93.66f, -192.93f)).material->Kd, Color(0.854f, 0.647f, 0.125f)),
-            "esfera dourada visivel sobre cone");
-    const HitRecord floor = aim(Vector3(-110, -150, -150));
+    require(sameColor(aim(Vector3(11.34f, 93.66f, -192.93f)).material->Kd, Color(0.85f, 0.85f, 0.85f)),
+            "esfera branca visivel sobre cone");
+    const HitRecord floor = aim(Vector3(110, -150, -150));
     require(floor.material->woodTexture && near(floor.point.y, -150), "chao com textura");
     require(near(aim(Vector3(200, 0, -100)).point.x, 200), "parede direita");
     require(near(aim(Vector3(-200, 0, -100)).point.x, -200), "parede esquerda");
