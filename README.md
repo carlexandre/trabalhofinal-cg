@@ -28,7 +28,7 @@ A pasta `src` guarda as implementações, e `include` guarda os cabeçalhos com 
 - `matematica` reúne vetores e raios.
 - `renderizacao` reúne o renderizador, a imagem, os materiais, as luzes e a textura.
 - `include/transformacoes` guarda o giro reutilizável em [RotatedObject.h](include/transformacoes/RotatedObject.h).
-- `tests` guarda os testes, e `referencias/camera` guarda o código de referência da câmera.
+- `tests` guarda os testes, e `camera` reúne a câmera orientável (Eye, At, Up point, distância focal e janela).
 
 ## Requisitos obrigatórios
 
@@ -83,7 +83,7 @@ A pasta `src` guarda as implementações, e `include` guarda os cabeçalhos com 
 
 ## Frentes e dependências
 
-**Bianca — Câmera e Interação.** Comece com a cena existente. Em [Renderer.cpp](src/renderizacao/Renderer.cpp), localize a geração do raio de cada pixel. A [câmera de referência](referencias/camera/Camera.cpp) usa Eye, At, direção vertical e abertura angular. Ao integrá-la, adapte o produto vetorial usado na base da câmera à classe de vetores do projeto e converta o Up point do enunciado em direção com `UpPoint - Eye`. Explicite a distância focal e os quatro limites da janela. Em [Display.cpp](src/app/Display.cpp), conecte a entrada do mouse à mesma geração de raios usada para desenhar. **Depende de Caio** para combinar os nomes das peças e, ao final, ajustar o enquadramento às dimensões da mesa.
+**Bianca — Câmera e Interação.** Comece com a cena existente. Em [Renderer.cpp](src/renderizacao/Renderer.cpp), localize a geração do raio de cada pixel. A [câmera](src/camera/Camera.cpp) usa Eye, At, direção vertical e abertura angular. Ao integrá-la, adapte o produto vetorial usado na base da câmera à classe de vetores do projeto e converta o Up point do enunciado em direção com `UpPoint - Eye`. Explicite a distância focal e os quatro limites da janela. Em [Display.cpp](src/app/Display.cpp), conecte a entrada do mouse à mesma geração de raios usada para desenhar. **Depende de Caio** para combinar os nomes das peças e, ao final, ajustar o enquadramento às dimensões da mesa.
 
 **Caio — Cena e Geometria.** Comece em [AssignmentScene.cpp](src/cena/AssignmentScene.cpp). Defina a unidade da cena, as dimensões do tampo e as posições das peças. Implemente a interseção raio–triângulo da malha para que ela participe do desenho, das sombras e do pick. Combine com Bianca como o objeto atingido em [Scene.cpp](src/cena/Scene.cpp) será associado ao nome da peça. **Depende de Carlos** para combinar a origem local, o pivô e a ordem de transformação da raquete. Confira o primeiro octante depois de aplicar as transformações, incluindo a extensão de peças curvas.
 

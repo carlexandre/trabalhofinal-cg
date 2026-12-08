@@ -1,6 +1,8 @@
 #include <cmath>
 #include <cstdlib>
 #include <iostream>
+#include <string>
+#include "camera/Camera.h"
 #include "cena/AssignmentScene.h"
 #include "renderizacao/Renderer.h"
 #include "renderizacao/WoodTexture.h"
@@ -86,9 +88,44 @@ int main()
         assignment.scene, assignment.light, assignment.ambientLight);
     require(sameColor(shadowColor, wood.at(shadow.point).Ka * assignment.ambientLight),
             "sombra conserva textura na parcela ambiente");
+    // Camera equivalente ao olho/janela fixos de antes: Eye na origem, visada -z, d = 30, janela 70x70.
+    const Camera legacy(Vector3(0, 0, 0), Vector3(0, 0, -200), Vector3(0, 1, 0),
+                        30.0f, -35.0f, 35.0f, -35.0f, 35.0f);
+    const Ray corner00 = legacy.generateRay(0, 0, 500, 500);
+    const Vector3 expected = Vector3(-34.93f, 34.93f, -30.0f).normalized();
+    require(near(corner00.direction.x, expected.x) && near(corner00.direction.y, expected.y)
+            && near(corner00.direction.z, expected.z), "camera legacy reproduz o raio do pixel (0,0)");
+
+    // zoom in: janela pela metade -> inclinacao do raio de canto cai pela metade
+    Camera zoomed = legacy;
+    zoomed.zoom(2.0f);
+    const Ray zoomedCorner = zoomed.generateRay(0, 0, 500, 500);
+    require(near(zoomedCorner.direction.x / zoomedCorner.direction.z,
+                 0.5f * corner00.direction.x / corner00.direction.z), "zoom in reduz o campo de visao");
+
+    // pick: mesma geracao de raios do render
+    Renderer picker;
+    auto pickName = [&](const Camera& cam, int col, int row)
+    {
+        HitRecord h;
+        return picker.pick(assignment.scene, cam, col, row, 500, 500, h)
+            ? assignment.scene.nameOf(h.objectId) : std::string("fundo");
+    };
+    require(pickName(legacy, 143, 431) == "cubo", "pick identifica o cubo");
+    require(pickName(legacy, 250, 250) == "cone", "pick identifica o cone");
+    require(pickName(legacy, 263, 146) == "esfera", "pick identifica a esfera na frente da parede (sobreposicao)");
+    require(pickName(legacy, 250, 490) == "piso", "pick identifica o piso");
+    // Planos sao infinitos: so um raio exatamente paralelo a eles escapa da sala.
+    // Camera ortografica olhando para +z (lado aberto da sala) gera raios assim.
+    Camera lookingBack(Vector3(0, 0, -100), Vector3(0, 0, 100), Vector3(0, 1, 0),
+                       30.0f, -35.0f, 35.0f, -35.0f, 35.0f);
+    lookingBack.setProjection(Projection::Orthographic);
+    require(pickName(lookingBack, 250, 250) == "fundo", "clique no fundo devolve fundo");
+    require(pickName(legacy, -1, 10) == "fundo" && pickName(legacy, 500, 10) == "fundo",
+            "clique fora da imagem devolve fundo");
 
     Framebuffer preview(80, 80);
-    renderer.render(preview, assignment.scene, assignment.light,
+    renderer.render(preview, assignment.scene, legacy, assignment.light,
                     assignment.ambientLight, Color(1, 0, 1));
     int green = 0, pinkPixels = 0;
     for (int i = 0; i < 80 * 80; ++i)

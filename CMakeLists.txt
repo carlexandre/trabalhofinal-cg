@@ -29,6 +29,7 @@ add_library(tarefa5_core
     src/geometria/Cylinder.cpp
     src/geometria/Plane.cpp
     src/geometria/Sphere.cpp
+    src/camera/Camera.cpp
     src/matematica/Ray.cpp
     src/matematica/Vector3.cpp
     src/renderizacao/Color.cpp

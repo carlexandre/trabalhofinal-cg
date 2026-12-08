@@ -48,13 +48,13 @@ AssignmentScene::AssignmentScene()
       // o pivô deslocado torna visível a órbita da esfera em um eixo inclinado.
       rotatedSphere_(sphere_, Vector3(10, 75, -200), 30.0f, Vector3(1, 1, 0))
 {
-    scene.add(rotatedFloor_);
-    scene.add(rotatedRight_);
-    scene.add(rotatedFront_);
-    scene.add(rotatedLeft_);
-    scene.add(rotatedCeiling_);
-    scene.add(rotatedCylinder_);
-    scene.add(rotatedCone_);
-    scene.add(rotatedCube_);
-    scene.add(rotatedSphere_);
+    scene.add(rotatedFloor_, "piso");
+    scene.add(rotatedRight_, "parede direita");
+    scene.add(rotatedFront_, "parede do fundo");
+    scene.add(rotatedLeft_, "parede esquerda");
+    scene.add(rotatedCeiling_, "teto");
+    scene.add(rotatedCylinder_, "cilindro");
+    scene.add(rotatedCone_, "cone");
+    scene.add(rotatedCube_, "cubo");
+    scene.add(rotatedSphere_, "esfera");
 }

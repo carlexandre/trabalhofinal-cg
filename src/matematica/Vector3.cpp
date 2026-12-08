@@ -27,6 +27,10 @@ float Vector3::dot(const Vector3& outro) const
     return x * outro.x + y * outro.y + z * outro.z;
 }
 
+Vector3 Vector3::cross(const Vector3& outro) const {
+    return {y*outro.z - z*outro.y,  z*outro.x - x*outro.z,  x*outro.y - y*outro.x};
+}
+
 Vector3 Vector3::operator+(const Vector3& outro) const
 {
     return {x + outro.x, y + outro.y, z + outro.z};

@@ -34,28 +34,19 @@ Color Renderer::shade(const Ray& viewRay, const HitRecord& hit, const Scene& sce
     return (ambient + diffuse + specular).clamped();
 }
 
-void Renderer::render(Framebuffer& framebuffer, const Scene& scene,
+void Renderer::render(Framebuffer& framebuffer, const Scene& scene, const Camera& camera,
                       const PointLight& light, const Color& ambientLight,
                       const Color& missColor) const
 {
-    // Janela ampliada para enquadrar a base inteira do cubo nesta nova cena.
-    // Bianca — a janela e o olho estão fixos. A câmera e o pick deverão usar a mesma geração de raios.
-    constexpr float wJanela = 70.0f;
-    constexpr float hJanela = 70.0f;
-    constexpr float dJanela = 30.0f;
     const int nCol = framebuffer.width();
     const int nLin = framebuffer.height();
-    const float Dx = wJanela / static_cast<float>(nCol);
-    const float Dy = hJanela / static_cast<float>(nLin);
-    const Vector3 eye(0.0f, 0.0f, 0.0f);
 
     for (int l = 0; l < nLin; ++l)
     {
-        const float y = hJanela / 2.0f - Dy / 2.0f - l * Dy;
         for (int c = 0; c < nCol; ++c)
         {
-            const float x = -wJanela / 2.0f + Dx / 2.0f + c * Dx;
-            const Ray viewRay(eye, Vector3(x, y, -dJanela));
+            // mesma geracao de raios do pick: Camera::generateRay
+            const Ray viewRay = camera.generateRay(c, l, nCol, nLin);
             HitRecord hit;
             const bool found = scene.closestHit(
                 viewRay, 0.0f, std::numeric_limits<float>::infinity(), hit);
@@ -64,4 +55,13 @@ void Renderer::render(Framebuffer& framebuffer, const Scene& scene,
                 : missColor);
         }
     }
+}
+
+bool Renderer::pick(const Scene& scene, const Camera& camera, int col, int row,
+                    int nCol, int nRow, HitRecord& hit) const
+{
+    if (col < 0 || col >= nCol || row < 0 || row >= nRow)
+        return false;  // clique fora da imagem
+    const Ray ray = camera.generateRay(col, row, nCol, nRow);
+    return scene.closestHit(ray, 0.0f, std::numeric_limits<float>::infinity(), hit);
 }

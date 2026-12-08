@@ -13,6 +13,7 @@ public:
     float length() const;
     Vector3 normalized() const;
     float dot(const Vector3& outro) const;
+    Vector3 cross(const Vector3& outro) const;
     Vector3 operator+(const Vector3& outro) const;
     Vector3 operator-(const Vector3& outro) const;
     Vector3 operator-() const;

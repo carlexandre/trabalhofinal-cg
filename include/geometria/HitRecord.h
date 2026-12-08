@@ -10,4 +10,5 @@ public:
     Vector3 point;
     Vector3 normal;
     const Material* material = nullptr;
+        int objectId = -1;  // preenchido por Scene::closestHit (indice da peca)
 };
