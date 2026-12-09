@@ -21,6 +21,26 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(glfw)
 
+# --- Dear ImGui (interface grafica) ---
+FetchContent_Declare(
+    imgui
+    GIT_REPOSITORY https://github.com/ocornut/imgui.git
+    GIT_TAG v1.91.9
+    GIT_SHALLOW TRUE
+)
+FetchContent_MakeAvailable(imgui)
+
+add_library(imgui STATIC
+    ${imgui_SOURCE_DIR}/imgui.cpp
+    ${imgui_SOURCE_DIR}/imgui_draw.cpp
+    ${imgui_SOURCE_DIR}/imgui_tables.cpp
+    ${imgui_SOURCE_DIR}/imgui_widgets.cpp
+    ${imgui_SOURCE_DIR}/backends/imgui_impl_glfw.cpp
+    ${imgui_SOURCE_DIR}/backends/imgui_impl_opengl2.cpp
+)
+target_include_directories(imgui PUBLIC ${imgui_SOURCE_DIR} ${imgui_SOURCE_DIR}/backends)
+target_link_libraries(imgui PUBLIC glfw)
+
 add_library(tarefa5_core
     src/cena/AssignmentScene.cpp
     src/cena/Scene.cpp
@@ -40,7 +60,7 @@ add_library(tarefa5_core
 target_include_directories(tarefa5_core PUBLIC include)
 
 add_executable(Tarefa5 src/app/Display.cpp src/app/main.cpp)
-target_link_libraries(Tarefa5 PRIVATE tarefa5_core glfw)
+target_link_libraries(Tarefa5 PRIVATE tarefa5_core glfw imgui)
 
 if(WIN32)
     target_link_libraries(Tarefa5 PRIVATE opengl32)

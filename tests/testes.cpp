@@ -98,10 +98,11 @@ int main()
 
     // zoom in: janela pela metade -> inclinacao do raio de canto cai pela metade
     Camera zoomed = legacy;
-    zoomed.zoom(2.0f);
+    zoomed.setFocalDistance(zoomed.focalDistance() * 1.25f);
     const Ray zoomedCorner = zoomed.generateRay(0, 0, 500, 500);
     require(near(zoomedCorner.direction.x / zoomedCorner.direction.z,
-                 0.5f * corner00.direction.x / corner00.direction.z), "zoom in reduz o campo de visao");
+        (1.0f / 1.25f) * (corner00.direction.x / corner00.direction.z)),
+        "zoom in reduz o campo de visao");
 
     // pick: mesma geracao de raios do render
     Renderer picker;

@@ -26,14 +26,17 @@ public:
     void setLookAt(const Vector3& eye, const Vector3& at, const Vector3& upPoint);
     void setFocalDistance(float d);
     void setWindow(float xmin, float xmax, float ymin, float ymax);
-    void zoom(float factor);  // factor > 1: zoom in; factor < 1: zoom out
     void setProjection(Projection projection) { projection_ = projection; }
     void setObliqueShear(float shearU, float shearV) { shearU_ = shearU; shearV_ = shearV; }
-
+    float getFocalDistance();
     const Vector3& eye() const { return eye_; }
     const Vector3& at() const { return at_; }
     const Vector3& upPoint() const { return upPoint_; }
     float focalDistance() const { return d_; }
+    float xmin() const { return xmin_; }
+    float xmax() const { return xmax_; }
+    float ymin() const { return ymin_; }
+    float ymax() const { return ymax_; }
     Projection projection() const { return projection_; }
 
 private:

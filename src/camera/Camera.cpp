@@ -51,16 +51,8 @@ void Camera::setWindow(float xmin, float xmax, float ymin, float ymax)
     xmin_ = xmin; xmax_ = xmax; ymin_ = ymin; ymax_ = ymax;
 }
 
-void Camera::zoom(float factor)
-{
-    if (!(factor > 0.0f))
-        throw std::invalid_argument("Camera: fator de zoom deve ser positivo.");
-    // Encolher a janela em torno do seu centro = zoom in.
-    const float cx = 0.5f * (xmin_ + xmax_), cy = 0.5f * (ymin_ + ymax_);
-    const float hw = 0.5f * (xmax_ - xmin_) / factor;
-    const float hh = 0.5f * (ymax_ - ymin_) / factor;
-    xmin_ = cx - hw; xmax_ = cx + hw;
-    ymin_ = cy - hh; ymax_ = cy + hh;
+float Camera::getFocalDistance(){
+    return d_;
 }
 
 Ray Camera::generateRay(int col, int row, int nCol, int nRow) const
