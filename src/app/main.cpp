@@ -20,17 +20,17 @@ void applyPreset(Camera& camera, int preset)
     camera.setWindow(-35.0f, 35.0f, -35.0f, 35.0f);
     switch (preset)
     {
-    case 1:  // frontal: 1 ponto de fuga (eixo de visada paralelo a z)
-        camera.setLookAt(Vector3(0, 0, 0), Vector3(0, 0, -200), Vector3(0, 1, 0));
+    case 1:  // visao geral pelo lado maior (a rede aparece de perfil)
+        camera.setLookAt(Vector3(187, 150, 330), Vector3(187, 80, 126), Vector3(187, 151, 330));
         break;
-    case 2:  // 2 pontos de fuga: visada horizontal girada em Y, verticais continuam paralelas
-        camera.setLookAt(Vector3(150, -50, 100), Vector3(0, -50, -200), Vector3(150, -49, 100));
+    case 2:  // diagonal: rede e raquete visiveis
+        camera.setLookAt(Vector3(390, 140, 320), Vector3(187, 80, 126), Vector3(390, 141, 320));
         break;
-    case 3:  // 3 pontos de fuga: visada inclinada para baixo tambem
-        camera.setLookAt(Vector3(150, 100, 100), Vector3(0, -100, -200), Vector3(150, 101, 100));
+    case 3:  // proximo da bola e da sombra
+        camera.setLookAt(Vector3(265, 92, 150), Vector3(247, 83, 126), Vector3(265, 93, 150));
         break;
-    case 4:  // vista lateral
-        camera.setLookAt(Vector3(-150, -50, -200), Vector3(0, -100, -200), Vector3(-150, -49, -200));
+    case 4:  // pela cabeceira: a rede aparece de frente
+        camera.setLookAt(Vector3(420, 110, 126), Vector3(187, 80, 126), Vector3(420, 111, 126));
         break;
     default:
         break;

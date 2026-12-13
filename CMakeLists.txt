@@ -46,6 +46,7 @@ add_library(tarefa5_core
     src/cena/Scene.cpp
     src/geometria/Cone.cpp
     src/geometria/Cube.cpp
+    src/geometria/Mesh.cpp
     src/geometria/Cylinder.cpp
     src/geometria/Plane.cpp
     src/geometria/Sphere.cpp
