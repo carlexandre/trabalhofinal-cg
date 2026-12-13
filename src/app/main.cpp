@@ -20,8 +20,8 @@ void applyPreset(Camera& camera, int preset)
     camera.setWindow(-35.0f, 35.0f, -35.0f, 35.0f);
     switch (preset)
     {
-    case 1:  // frontal: 1 ponto de fuga (eixo de visada paralelo a z)
-        camera.setLookAt(Vector3(0, 0, 0), Vector3(0, 0, -200), Vector3(0, 1, 0));
+    case 1:
+        camera.setLookAt(Vector3(187, 150, 330), Vector3(187, 80, 126), Vector3(187, 151, 330));
         break;
     case 2:  // 2 pontos de fuga: visada horizontal girada em Y, verticais continuam paralelas
         camera.setLookAt(Vector3(150, -50, 100), Vector3(0, -50, -200), Vector3(150, -49, 100));

@@ -8,6 +8,7 @@
 #include <cstddef>
 #include <stdexcept>
 #include <vector>
+#include <cstdio>       
 
 #include "imgui.h"
 #include "imgui_impl_glfw.h"
@@ -15,6 +16,10 @@
 
 void Display::show(const Framebuffer& framebuffer, const char* titulo, const Callbacks& callbacks)
 {
+    glfwSetErrorCallback([](int code, const char* description)
+{
+    std::fprintf(stderr, "GLFW erro %d: %s\n", code, description);
+});
     if (!glfwInit())
     {
         throw std::runtime_error("Nao foi possivel inicializar o GLFW.");
