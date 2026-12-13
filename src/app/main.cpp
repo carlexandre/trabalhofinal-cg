@@ -20,17 +20,17 @@ void applyPreset(Camera& camera, int preset)
     camera.setWindow(-35.0f, 35.0f, -35.0f, 35.0f);
     switch (preset)
     {
-    case 1:  // visao geral pelo lado maior (a rede aparece de perfil)
-        camera.setLookAt(Vector3(187, 150, 330), Vector3(187, 80, 126), Vector3(187, 151, 330));
+    case 1:  //Padrão
+        camera.setLookAt(Vector3(260, 140, 280), Vector3(210, 80, 126), Vector3(260, 141, 280));
         break;
-    case 2:  // diagonal: rede e raquete visiveis
-        camera.setLookAt(Vector3(390, 140, 320), Vector3(187, 80, 126), Vector3(390, 141, 320));
+    case 2:  // Ponto de Fuga 1
+        camera.setLookAt(Vector3(390, 80, 130), Vector3(210, 80, 126), Vector3(390, 81, 130));
         break;
-    case 3:  // proximo da bola e da sombra
-        camera.setLookAt(Vector3(265, 92, 150), Vector3(247, 83, 126), Vector3(265, 93, 150));
+    case 3:  // Ponto de Fuga 2
+        camera.setLookAt(Vector3(10, 80, 300), Vector3(180, 80, 126), Vector3(10, 81, 300));
         break;
-    case 4:  // pela cabeceira: a rede aparece de frente
-        camera.setLookAt(Vector3(420, 110, 126), Vector3(187, 80, 126), Vector3(420, 111, 126));
+    case 4:  // Ponto de Fuga 3
+        camera.setLookAt(Vector3(40, 160, 280), Vector3(180, 80, 126), Vector3(40, 161, 280));
         break;
     default:
         break;
@@ -120,7 +120,7 @@ int main(int argc, char* argv[])
             {
                 ImGui::AlignTextToFramePadding();
                 ImGui::TextUnformatted(texto);
-                ImGui::SameLine(150);          // coluna onde comecam os campos
+                ImGui::SameLine(160);          // coluna onde comecam os campos
                 ImGui::SetNextItemWidth(-1);   // campo ocupa o restante da largura
             };
             // ---------- PICK ----------
