@@ -28,6 +28,6 @@ public:
     AssignmentScene& operator=(const AssignmentScene&) = delete;
     Scene scene;
     // carlos: mova esta fonte e observe a sombra da bola sobre o tampo.
-    PointLight light{Vector3(330, 100, 60), Color(0.7f, 0.7f, 0.7f)};
+    PointLight light{Vector3(330, 170, 60), Color(0.7f, 0.7f, 0.7f)};
     Color ambientLight{0.3f, 0.3f, 0.3f};
 };

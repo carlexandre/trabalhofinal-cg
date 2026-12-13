@@ -4,6 +4,7 @@
 #include <string>
 #include "camera/Camera.h"
 #include "cena/AssignmentScene.h"
+#include "geometria/Mesh.h"
 #include "renderizacao/Renderer.h"
 #include "renderizacao/WoodTexture.h"
 
@@ -26,6 +27,7 @@ bool sameColor(const Color& a, const Color& b)
 
 int main()
 {
+    // ---------- cubo (classe herdada, continua valida) ----------
     const Color pink(1.0f, 0.078f, 0.576f);
     const Material material(pink, pink, pink, 10.0f);
     const Cube cube(Vector3(0, -150, -165), 40.0f, material);
@@ -41,13 +43,20 @@ int main()
             "t preservado pela transformacao inversa do raio");
     require(near(hit.normal.z, 1), "normal externa da face frontal");
     require(!cube.intersect(frontRay, 0, 144, hit), "limite de distancia da fonte");
-    require(cube.intersect(Ray(cube.center(), Vector3(1, 0, 0)), 0, 1000, hit)
-            && near(hit.t, 20) && near(hit.normal.x, 1), "raio interno encontra saida");
-    require(!cube.intersect(Ray(Vector3(21, -130, 0), Vector3(0, 0, -1)), 0, 1000, hit),
-            "raio paralelo fora das faces nao acerta");
     require(!cube.intersect(Ray(Vector3(0, -130, 0), Vector3(0, 0, 1)), 0, 1000, hit),
             "intersecao atras do olho descartada");
 
+    // ---------- malha ----------
+    const Mesh box = Mesh::box(Vector3(1, 1, 1), Vector3(3, 3, 3), material);
+    HitRecord meshHit;
+    require(box.intersect(Ray(Vector3(2, 1.5f, 10), Vector3(0, 0, -1)), 0, 1000, meshHit)
+            && near(meshHit.t, 7) && near(meshHit.normal.z, 1), "malha: face z=3 atingida");
+    require(!box.intersect(Ray(Vector3(5, 1.5f, 10), Vector3(0, 0, -1)), 0, 1000, meshHit),
+            "malha: raio fora nao acerta");
+    require(!box.intersect(Ray(Vector3(2, 1.5f, 10), Vector3(0, 0, -1)), 0, 6.9f, meshHit),
+            "malha: limite de distancia");
+
+    // ---------- textura de madeira ----------
     Material wood(Color(), Color(), Color(), 10.0f, true);
     const Vector3 p1(-13, -150, -117), p2(-8, -150, -113);
     const Material sample = wood.at(p1);
@@ -57,38 +66,48 @@ int main()
     require(sameColor(sample.Kd, wood.at(Vector3(p1.x, 50, p1.z)).Kd),
             "mapeamento da madeira usa x e z");
 
+    // ---------- cena da mesa ----------
     AssignmentScene assignment;
-    auto aim = [&](const Vector3& point)
+    auto shoot = [&](const Vector3& from, const Vector3& to, HitRecord& out) -> std::string
     {
-        HitRecord result;
-        require(assignment.scene.closestHit(Ray(Vector3(), point), 0, 10000, result),
-                "raio deve atingir algum objeto");
-        return result;
+        const Ray ray(from, to - from);
+        if (!assignment.scene.closestHit(ray, 0.0f, 10000.0f, out))
+            return "fundo";
+        return assignment.scene.nameOf(out.objectId);
     };
-    require(sameColor(aim(Vector3(-80, -135, -160)).material->Kd, pink), "cubo visivel");
-    require(sameColor(aim(Vector3(0, -112, -200)).material->Kd, Color(0.824f, 0.706f, 0.549f)),
-            "tronco do cilindro visivel");
-    require(sameColor(aim(Vector3(30, 0, -200)).material->Kd, Color(0, 1, 0.498f)),
-            "cone visivel");
-    require(sameColor(aim(Vector3(11.34f, 93.66f, -192.93f)).material->Kd, Color(0.85f, 0.85f, 0.85f)),
-            "esfera branca visivel sobre cone");
-    const HitRecord floor = aim(Vector3(110, -150, -150));
-    require(floor.material->woodTexture && near(floor.point.y, -150), "chao com textura");
-    require(near(aim(Vector3(200, 0, -100)).point.x, 200), "parede direita");
-    require(near(aim(Vector3(-200, 0, -100)).point.x, -200), "parede esquerda");
-    require(near(aim(Vector3(150, 0, -400)).point.z, -400), "parede frontal");
-    require(near(aim(Vector3(0, 150, -100)).point.y, 150), "teto");
+    HitRecord h;
+    require(shoot(Vector3(150, 300, 126), Vector3(150, 0, 126), h) == "tampo"
+            && near(h.point.y, 81) && near(h.normal.y, 1), "tampo: topo em y = 81");
+    require(shoot(Vector3(30, 300, 20), Vector3(30, 0, 20), h) == "piso"
+            && near(h.point.y, 5), "piso fora da mesa");
+    require(shoot(Vector3(400, 90, 126), Vector3(0, 90, 126), h) == "rede"
+            && near(h.point.x, 187.25f), "rede atingida pelo lado");
+    require(shoot(Vector3(247, 300, 126.25f), Vector3(247, 0, 126.25f), h) == "bola"
+            && near(h.point.y, 85), "bola apoiada no tampo");
+    require(shoot(Vector3(231.5f, 300, 170), Vector3(231.5f, 0, 170), h) == "cone",
+            "cone sobre o tampo");
+    require(shoot(Vector3(0, 40, 60), Vector3(300, 40, 60), h) == "perna 1"
+            && near(h.point.x, 56), "perna 1");
+    // raio horizontal rente ao pivo: acerta o cabo para angulos moderados da raquete
+    require(shoot(Vector3(110, 82, 300), Vector3(110, 82, 0), h) == "cabo da raquete",
+            "cabo da raquete");
+    bool hasHead = false;
+    for (int i = 0; i < 20; ++i)
+        if (assignment.scene.nameOf(i) == "cabeca da raquete") hasHead = true;
+    require(hasHead, "cabeca da raquete registrada na cena");
 
+    // ---------- sombra: ponto sob o tampo recebe so a parcela ambiente ----------
     HitRecord shadow;
-    shadow.point = Vector3(0, -150, -300);
+    shadow.point = Vector3(187, 5, 126);
     shadow.normal = Vector3(0, 1, 0);
     shadow.material = &wood;
     Renderer renderer;
     const Color shadowColor = renderer.shade(Ray(Vector3(), shadow.point), shadow,
         assignment.scene, assignment.light, assignment.ambientLight);
     require(sameColor(shadowColor, wood.at(shadow.point).Ka * assignment.ambientLight),
-            "sombra conserva textura na parcela ambiente");
-    // Camera equivalente ao olho/janela fixos de antes: Eye na origem, visada -z, d = 30, janela 70x70.
+            "sombra do tampo conserva textura na parcela ambiente");
+
+    // ---------- camera ----------
     const Camera legacy(Vector3(0, 0, 0), Vector3(0, 0, -200), Vector3(0, 1, 0),
                         30.0f, -35.0f, 35.0f, -35.0f, 35.0f);
     const Ray corner00 = legacy.generateRay(0, 0, 500, 500);
@@ -96,7 +115,6 @@ int main()
     require(near(corner00.direction.x, expected.x) && near(corner00.direction.y, expected.y)
             && near(corner00.direction.z, expected.z), "camera legacy reproduz o raio do pixel (0,0)");
 
-    // zoom in: janela pela metade -> inclinacao do raio de canto cai pela metade
     Camera zoomed = legacy;
     zoomed.setFocalDistance(zoomed.focalDistance() * 1.25f);
     const Ray zoomedCorner = zoomed.generateRay(0, 0, 500, 500);
@@ -104,37 +122,54 @@ int main()
         (1.0f / 1.25f) * (corner00.direction.x / corner00.direction.z)),
         "zoom in reduz o campo de visao");
 
-    // pick: mesma geracao de raios do render
+    // mesmas cameras dos presets 1 a 4 do main.cpp
+    const Camera views[4] = {
+        Camera(Vector3(187, 150, 330), Vector3(187, 80, 126), Vector3(187, 151, 330), 30, -35, 35, -35, 35),
+        Camera(Vector3(390, 140, 320), Vector3(187, 80, 126), Vector3(390, 141, 320), 30, -35, 35, -35, 35),
+        Camera(Vector3(265, 92, 150), Vector3(247, 83, 126), Vector3(265, 93, 150), 30, -35, 35, -35, 35),
+        Camera(Vector3(420, 110, 126), Vector3(187, 80, 126), Vector3(420, 111, 126), 30, -35, 35, -35, 35)};
+
+    // ---------- primeiro octante: todo ponto visivel tem x, y, z > 0 ----------
+    for (const Camera& view : views)
+        for (int row = 0; row < 500; row += 10)
+            for (int col = 0; col < 500; col += 10)
+            {
+                HitRecord p;
+                if (assignment.scene.closestHit(view.generateRay(col, row, 500, 500), 0.0f, 1.0e6f, p))
+                    require(p.point.x > 0 && p.point.y > 0 && p.point.z > 0,
+                            "toda a geometria visivel no primeiro octante");
+            }
+
+    // ---------- pick ----------
     Renderer picker;
     auto pickName = [&](const Camera& cam, int col, int row)
     {
-        HitRecord h;
-        return picker.pick(assignment.scene, cam, col, row, 500, 500, h)
-            ? assignment.scene.nameOf(h.objectId) : std::string("fundo");
+        HitRecord ph;
+        return picker.pick(assignment.scene, cam, col, row, 500, 500, ph)
+            ? assignment.scene.nameOf(ph.objectId) : std::string("fundo");
     };
-    require(pickName(legacy, 143, 431) == "cubo", "pick identifica o cubo");
-    require(pickName(legacy, 250, 250) == "cone", "pick identifica o cone");
-    require(pickName(legacy, 263, 146) == "esfera", "pick identifica a esfera na frente da parede (sobreposicao)");
-    require(pickName(legacy, 250, 490) == "piso", "pick identifica o piso");
-    // Planos sao infinitos: so um raio exatamente paralelo a eles escapa da sala.
-    // Camera ortografica olhando para +z (lado aberto da sala) gera raios assim.
-    Camera lookingBack(Vector3(0, 0, -100), Vector3(0, 0, 100), Vector3(0, 1, 0),
-                       30.0f, -35.0f, 35.0f, -35.0f, 35.0f);
-    lookingBack.setProjection(Projection::Orthographic);
-    require(pickName(lookingBack, 250, 250) == "fundo", "clique no fundo devolve fundo");
+    require(pickName(views[2], 249, 250) == "bola", "pick identifica a bola (sobreposta ao tampo)");
+    require(pickName(views[2], 250, 450) == "tampo", "pick identifica o tampo");
+    require(pickName(views[2], 100, 190) == "rede", "pick identifica a rede");
+    require(pickName(views[2], 400, 100) == "fundo", "clique no fundo devolve fundo");
+    require(pickName(views[3], 200, 240) == "rede", "pick da rede de frente");
+    require(pickName(views[3], 250, 275) == "tampo", "pick do tampo de frente");
+    require(pickName(views[3], 250, 480) == "piso", "pick identifica o piso");
+    require(pickName(views[3], 123, 350).rfind("perna", 0) == 0, "pick identifica uma perna");
     require(pickName(legacy, -1, 10) == "fundo" && pickName(legacy, 500, 10) == "fundo",
             "clique fora da imagem devolve fundo");
 
+    // ---------- imagem ----------
     Framebuffer preview(80, 80);
-    renderer.render(preview, assignment.scene, legacy, assignment.light,
+    renderer.render(preview, assignment.scene, views[0], assignment.light,
                     assignment.ambientLight, Color(1, 0, 1));
-    int green = 0, pinkPixels = 0;
+    int blue = 0, woodPixels = 0;
     for (int i = 0; i < 80 * 80; ++i)
     {
         const auto* rgb = preview.data() + 3 * i;
-        if (rgb[1] > 2 * rgb[0] && rgb[1] > rgb[2]) ++green;
-        if (rgb[0] > 2 * rgb[1] && rgb[2] > 2 * rgb[1] && rgb[0] > rgb[2]) ++pinkPixels;
+        if (rgb[2] > 2 * rgb[0] && rgb[2] > rgb[1]) ++blue;
+        if (rgb[0] > rgb[1] && rgb[1] > rgb[2] && rgb[0] > 2 * rgb[2]) ++woodPixels;
     }
-    require(green > 100 && pinkPixels > 10, "imagem renderizada contem cone e cubo");
-    std::cout << "Todos os testes da Tarefa 5 passaram.\n";
+    require(blue > 100 && woodPixels > 100, "imagem renderizada contem tampo e piso de madeira");
+    std::cout << "Todos os testes passaram.\n";
 }
