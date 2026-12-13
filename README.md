@@ -1,10 +1,10 @@
-﻿# Trabalho final de Computação Gráfica — tênis de mesa
+﻿# TrabalhoFinal de Computação Gráfica — tênis de mesa
 
-**Apresentação em 14/12/2026.** O objetivo é construir uma cena de tênis de mesa com raquete, rede e bola, gerada por ray casting. Esta cópia começa com a cena da Tarefa 5. O grupo priorizou os requisitos obrigatórios. Os três integrantes devem conseguir editar a cena durante a arguição.
+**Apresentação em 14/12/2026.** O objetivo é construir uma cena de tênis de mesa com raquete, rede e bola, gerada por ray casting. O grupo priorizou os requisitos obrigatórios. Os três integrantes devem conseguir editar a cena durante a arguição.
 
 ## Compilar, testar e exportar
 
-Abra **a pasta deste README** no VS Code. As configurações usam o compilador C++17, CMake, Ninja e GDB do MSYS2 UCRT64 em `C:\msys64\ucrt64\bin`. Use **Ctrl+Shift+B** para compilar e **F5** para abrir a janela. O executável conserva o nome `Tarefa5.exe`. Pressione Esc para sair.
+Abra **a pasta deste README** no VS Code. As configurações usam o compilador C++17, CMake, Ninja e GDB do MSYS2 UCRT64 em `C:\msys64\ucrt64\bin`. Use **Ctrl+Shift+B** para compilar e **F5** para abrir a janela. O executável se chama `TrabalhoFinal.exe`. Pressione Esc para sair.
 
 No PowerShell, a partir desta pasta:
 
@@ -13,10 +13,10 @@ $env:Path = "C:\msys64\ucrt64\bin;$env:Path"
 cmake -S . -B build-vscode -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_COMPILER=C:/msys64/ucrt64/bin/g++.exe -DCMAKE_MAKE_PROGRAM=C:/msys64/ucrt64/bin/ninja.exe
 cmake --build build-vscode
 ctest --test-dir build-vscode --output-on-failure
-.\build-vscode\Tarefa5.exe --export .\build-vscode\cena.bmp
+.\build-vscode\TrabalhoFinal.exe --export .\build-vscode\cena.bmp
 ```
 
-Na primeira configuração, o CMake busca o GLFW 3.4. Para compilar sem download nesta máquina, acrescente `"-DFETCHCONTENT_SOURCE_DIR_GLFW:PATH=$((Resolve-Path '../Tarefa 5/build-vscode/_deps/glfw-src').Path)"` ao comando de configuração. O BMP exportado tem 500 × 500 pixels. Os testes herdados verificam a base da Tarefa 5.
+Na primeira configuração, o CMake busca o GLFW e o Dear ImGui. O BMP exportado tem 500 × 500 pixels.
 
 ## Estrutura do projeto
 

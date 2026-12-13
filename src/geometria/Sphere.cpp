@@ -1,10 +1,19 @@
 #include "geometria/Sphere.h"
 
 #include <cmath>
+#include <stdexcept>
 
 Sphere::Sphere(const Vector3& centro, float raio, const Material& material)
     : center_(centro), radius_(raio), material_(material)
 {
+}
+
+void Sphere::setGeometry(const Vector3& center, float radius)
+{
+    if (!std::isfinite(radius) || radius <= 0.0f)
+        throw std::invalid_argument("o raio precisa ser positivo e finito");
+    center_ = center;
+    radius_ = radius;
 }
 
 bool Sphere::intersect(const Ray& raio, float tMin, float tMax, HitRecord& hit) const

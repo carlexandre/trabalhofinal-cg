@@ -45,7 +45,7 @@ int main(int argc, char* argv[])
         const bool exporting = argc >= 3 && std::string(argv[1]) == "--export";
         if (argc != 1 && !(exporting && (argc == 3 || argc == 4)))
         {
-            std::cerr << "Uso: Tarefa5.exe [--export imagem.bmp [preset 1-4]]\n";
+            std::cerr << "Uso: TrabalhoFinal.exe [--export imagem.bmp [preset 1-4]]\n";
             return 1;
         }
         AssignmentScene assignment;
@@ -194,7 +194,69 @@ int main(int argc, char* argv[])
                 camera.setWindow(-150.0f, 150.0f, -150.0f, 150.0f); mudou = true;
             }
 
-            // ---------- LUZES ----------
+            ImGui::SeparatorText("Transformações");
+            using RacketAxis = AssignmentScene::RacketAxis;
+            using BallSide = AssignmentScene::BallSide;
+
+            // lê os valores da cena para que o painel mostre o estado atual.
+            float angle = assignment.racketAngle();
+            RacketAxis axis = assignment.racketAxis();
+            rotulo("Inclinação da raquete");
+            bool racketChanged = ImGui::SliderFloat("##racketAngle", &angle, -60.0f, 60.0f,
+                                                    "%.1f graus", ImGuiSliderFlags_AlwaysClamp);
+            rotulo("Eixo da raquete");
+            if (ImGui::RadioButton("Eixo Z", axis == RacketAxis::Z))
+            {
+                axis = RacketAxis::Z;
+                racketChanged = true;
+            }
+            ImGui::SameLine();
+            if (ImGui::RadioButton("Eixo inclinado", axis == RacketAxis::Inclined))
+            {
+                axis = RacketAxis::Inclined;
+                racketChanged = true;
+            }
+            if (racketChanged)
+            {
+                assignment.setRacketRotation(angle, axis);
+                mudou = true;
+            }
+
+            float yaw = assignment.racketYaw();
+            rotulo("Giro em Y");
+            if (ImGui::SliderFloat("##racketYaw", &yaw, -180.0f, 180.0f,
+                                   "%.1f graus", ImGuiSliderFlags_AlwaysClamp))
+            {
+                assignment.setRacketYaw(yaw);
+                mudou = true;
+            }
+
+            BallSide side = assignment.ballSide();
+            rotulo("Lado da bola");
+            bool ballChanged = false;
+            if (ImGui::RadioButton("Esquerda", side == BallSide::Left))
+            {
+                side = BallSide::Left;
+                ballChanged = true;
+            }
+            ImGui::SameLine();
+            if (ImGui::RadioButton("Direita", side == BallSide::Right))
+            {
+                side = BallSide::Right;
+                ballChanged = true;
+            }
+            float radius = assignment.ballRadius();
+            rotulo("Raio da bola");
+            ballChanged |= ImGui::SliderFloat("##ballRadius", &radius,
+                                              AssignmentScene::minBallRadius, AssignmentScene::maxBallRadius,
+                                              "%.1f cm", ImGuiSliderFlags_AlwaysClamp);
+            if (ballChanged)
+            {
+                assignment.setBall(side, radius);
+                mudou = true;
+            }
+
+            // luzes
             ImGui::SeparatorText("Luzes");
             float luz[3] = {assignment.light.position.x, assignment.light.position.y,
                             assignment.light.position.z};
@@ -232,7 +294,7 @@ int main(int argc, char* argv[])
             if (mudou) redraw();
         };
 
-        Display::show(framebuffer, "Tarefa 5 - Cena com textura e cubo", callbacks);
+        Display::show(framebuffer, "TrabalhoFinal", callbacks);
     }
     catch (const std::exception& error)
     {

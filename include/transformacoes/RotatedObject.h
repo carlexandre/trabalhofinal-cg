@@ -9,12 +9,18 @@ class RotatedObject : public Object
 public:
     RotatedObject(const Object& object, const Vector3& pivot, float angleDegrees,
                   const Vector3& axis = Vector3(0, 1, 0))
-        : object_(object), pivot_(pivot), identity_(angleDegrees == 0.0f)
+        : object_(object), pivot_(pivot)
+    {
+        setRotation(angleDegrees, axis);
+    }
+
+    void setRotation(float angleDegrees, const Vector3& axis)
     {
         const double length = std::hypot(double(axis.x), double(axis.y), double(axis.z));
         if (!std::isfinite(length) || length == 0.0 || !std::isfinite(angleDegrees))
             throw std::invalid_argument("a rotacao exige um eixo nao nulo e um angulo finito");
 
+        identity_ = angleDegrees == 0.0f;
         // o quaternion unitario guarda o cosseno e o seno da metade do angulo.
         constexpr double degreesToHalfRadians = 3.14159265358979323846 / 360.0;
         const double halfAngle = angleDegrees * degreesToHalfRadians;

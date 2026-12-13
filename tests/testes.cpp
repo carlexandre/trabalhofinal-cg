@@ -107,6 +107,24 @@ int main()
     require(sameColor(shadowColor, wood.at(shadow.point).Ka * assignment.ambientLight),
             "sombra do tampo conserva textura na parcela ambiente");
 
+    // projeta o centro da bola da luz até o tampo e confere a vista de perto.
+    const Vector3 ballCenter(247, 83, 126.25f);
+    const Vector3 fromLightToBall = ballCenter - assignment.light.position;
+    const float toTable = (81.0f - assignment.light.position.y) / fromLightToBall.y;
+    const Vector3 ballShadowPoint = assignment.light.position + fromLightToBall * toTable;
+    const Vector3 closeEye(265, 92, 150);
+    HitRecord ballShadow;
+    require(shoot(closeEye, ballShadowPoint, ballShadow) == "tampo"
+            && near(ballShadow.point.x, ballShadowPoint.x)
+            && near(ballShadow.point.z, ballShadowPoint.z), "sombra da bola visivel na vista de perto");
+    require(shoot(ballShadowPoint + Vector3(0, 0.001f, 0), assignment.light.position, h) == "bola",
+            "bola bloqueia a luz sobre o tampo");
+    const Ray shadowViewRay(closeEye, ballShadowPoint - closeEye);
+    require(sameColor(renderer.shade(shadowViewRay, ballShadow, assignment.scene,
+                                     assignment.light, assignment.ambientLight),
+                      ballShadow.material->Ka * assignment.ambientLight),
+            "sombra da bola recebe apenas a luz ambiente");
+
     // ---------- camera ----------
     const Camera legacy(Vector3(0, 0, 0), Vector3(0, 0, -200), Vector3(0, 1, 0),
                         30.0f, -35.0f, 35.0f, -35.0f, 35.0f);
@@ -171,5 +189,34 @@ int main()
         if (rgb[0] > rgb[1] && rgb[1] > rgb[2] && rgb[0] > 2 * rgb[2]) ++woodPixels;
     }
     require(blue > 100 && woodPixels > 100, "imagem renderizada contem tampo e piso de madeira");
+
+    // os controles alteram os objetos já registrados na cena.
+    assignment.setRacketRotation(0.0f, AssignmentScene::RacketAxis::Z);
+    require(shoot(Vector3(110, 98.5f, 300), Vector3(110, 98.5f, 0), h) == "cabeca da raquete",
+            "angulo zero deixa a raquete na vertical");
+    assignment.setRacketRotation(30.0f, AssignmentScene::RacketAxis::Z);
+    const Vector3 headRayOrigin(101.25f, 96.16f, 300.0f);
+    const Vector3 headRayTarget(101.25f, 96.16f, 0.0f);
+    require(shoot(headRayOrigin, headRayTarget, h) == "cabeca da raquete",
+            "controle de angulo gira a raquete no eixo z");
+    const float headZ = h.point.z;
+    assignment.setRacketRotation(30.0f, AssignmentScene::RacketAxis::Inclined);
+    require(shoot(headRayOrigin, headRayTarget, h) == "cabeca da raquete" && h.point.z > headZ + 1.0f,
+            "eixo inclinado muda a profundidade da raquete");
+
+    assignment.setRacketRotation(0.0f, AssignmentScene::RacketAxis::Z);
+    assignment.setRacketYaw(90.0f);
+    require(shoot(Vector3(0, 98.5f, 126.25f), Vector3(150, 98.5f, 126.25f), h) == "cabeca da raquete"
+            && near(h.point.x, 109.5f) && near(h.normal.x, -1.0f),
+            "giro em y deixa a face da raquete paralela a rede");
+
+    assignment.setBall(AssignmentScene::BallSide::Left, 6.0f);
+    require(shoot(Vector3(147, 300, 126.25f), Vector3(147, 0, 126.25f), h) == "bola"
+            && near(h.point.y, 93.0f), "bola maior apoiada no lado esquerdo");
+    require(shoot(Vector3(247, 300, 126.25f), Vector3(247, 0, 126.25f), h) == "tampo",
+            "bola deixa livre a posicao anterior");
+    assignment.setBall(AssignmentScene::BallSide::Right, 1.0f);
+    require(shoot(Vector3(247, 300, 126.25f), Vector3(247, 0, 126.25f), h) == "bola"
+            && near(h.point.y, 83.0f), "bola menor apoiada no lado direito");
     std::cout << "Todos os testes passaram.\n";
 }
